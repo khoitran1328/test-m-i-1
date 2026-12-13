@@ -1,0 +1,43 @@
+#!name=Locket Pro Max [CAT Server]
+#!desc=Mở khóa 45s, Upload, Dazz, Widget, AI Filters.
+#!author=CAT (OMEGA)
+#!icon=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TestFlight.png
+#!system=ios
+
+[Rule]
+AND,((PROTOCOL,UDP),(DEST-PORT,443)),REJECT-NO-DROP
+DOMAIN,firebasestorage.googleapis.com,DIRECT
+DOMAIN,firebaseinstallations.googleapis.com,DIRECT
+DOMAIN,identitytoolkit.googleapis.com,DIRECT
+DOMAIN,securetoken.googleapis.com,DIRECT
+AND,((DOMAIN,api.revenuecat.com),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,api.locketcamera.com),(PROTOCOL,UDP)),REJECT
+DOMAIN,api.locketcamera.com,DIRECT
+DOMAIN,api.revenuecat.com,DIRECT
+DOMAIN,firebaseremoteconfig.googleapis.com,DIRECT
+DOMAIN,simpson-enquiry-imports-wallace.trycloudflare.com,DIRECT
+
+[URL Rewrite]
+# Chuyển hướng tạo ảnh AI về Laptop của bạn qua Cloudflare
+^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/generateFilteredImage https://simpson-enquiry-imports-wallace.trycloudflare.com/generateFilteredImage 307
+
+[Header Rewrite]
+^https?:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers) header-del x-revenuecat-etag
+^https?:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers) header-del if-none-match
+^https?:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers) header-del if-modified-since
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del if-none-match
+^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del if-modified-since
+^https?:\/\/api\.locketcamera\.com\/.+ header-del if-none-match
+^https?:\/\/api\.locketcamera\.com\/.+ header-del if-modified-since
+
+[Script]
+# BẠN PHẢI THAY [LINK_RAW_JS_CUA_BAN] BẰNG LINK GITHUB CỦA BẠN
+locket_rc = type=http-response,pattern=^https?:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers),script-path=https://raw.githubusercontent.com/khoitran1328/test-m-i-/main/locket.js,requires-body=true,max-size=-1
+locket_fb = type=http-response,pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+,script-path=https://raw.githubusercontent.com/khoitran1328/test-m-i-/main/locket.js,requires-body=true,max-size=-1
+locket_api = type=http-response,pattern=^https?:\/\/api\.locketcamera\.com\/.+,script-path=https://raw.githubusercontent.com/khoitran1328/test-m-i-/main/locket.js,requires-body=true,max-size=-1
+
+[Host]
+firebaseremoteconfigrealtime.googleapis.com = 0.0.0.0
+
+[MITM]
+hostname = %APPEND% -firebasestorage.googleapis.com, -firebaseinstallations.googleapis.com, -identitytoolkit.googleapis.com, -securetoken.googleapis.com, api.revenuecat.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com, us-central1-locket-4252a.cloudfunctions.net, simpson-enquiry-imports-wallace.trycloudflare.com
